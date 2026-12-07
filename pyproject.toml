@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -ra --strict-markers"
+markers = [
+    "minio: 需要本地 MinIO 对象存储的集成测试",
+    "pg: 需要 PostgreSQL 16 的集成测试",
+]

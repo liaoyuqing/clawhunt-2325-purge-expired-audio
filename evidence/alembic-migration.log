@@ -1,0 +1,40 @@
+# 命令: 创建全新空库 ip2325_mig
+fresh database ip2325_mig created
+# 退出码 EXIT=0
+
+# 命令: alembic upgrade head
+(no stdout)
+
+# 退出码 EXIT=0
+
+# 命令: alembic current
+0001_ip_notices (head)
+# 退出码 EXIT=0
+
+# 命令: alembic downgrade base
+(no stdout)
+
+# 退出码 EXIT=0
+
+# 命令: alembic upgrade head （回滚后重新升级）
+(no stdout)
+# 退出码 EXIT=0
+
+# 迁移后表结构（information_schema 实测）
+PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+tables: ['alembic_version', 'ip_audio_files', 'ip_audios', 'ip_audit_logs', 'ip_guest_consents', 'ip_notices', 'ip_projects', 'ip_reviewed_outputs', 'ip_transcripts']
+ip_notices columns:
+   id -> uuid
+   org_id -> character varying
+   site_id -> character varying
+   created_at -> timestamp with time zone
+   created_by -> character varying
+   updated_at -> timestamp with time zone
+   deleted_at -> timestamp with time zone
+   project_id -> uuid
+   notice_type -> character varying
+   due_date -> date
+   status -> character varying
+   message -> character varying
+alembic_version: 0001_ip_notices
+# 退出码 EXIT=0

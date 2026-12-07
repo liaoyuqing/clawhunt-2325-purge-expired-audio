@@ -1,0 +1,15 @@
+AC4 同一天重复执行任务不报错，审计记录不重复
+==============================================================================
+同一天（2026-06-02）连续执行三次：
+  第 1 次: {"run_date": "2026-06-02", "scanned": 4, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 2, "audited_without_files": 1, "notices_created": 0, "notices_existing": 0}
+  第 2 次: {"run_date": "2026-06-02", "scanned": 4, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 4, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+  第 3 次: {"run_date": "2026-06-02", "scanned": 4, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 4, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+ip_audit_logs 中该音频该日期的审计条数 = 1
+  file_count=3 total_bytes=7188 purge_reason=consent_expired action=purge_audio purge_date=2026-06-02
+审计字段清单（不含任何内容字段）: ['project_id', 'audio_id', 'action', 'purge_date', 'file_count', 'total_bytes', 'purge_reason', 'id', 'org_id', 'site_id', 'created_at', 'created_by', 'updated_at', 'deleted_at']
+  清理后 HEAD ip/ORG-DEMO/8c4807ac-376f-4b5a-9d80-7d5a1ac11ac1/original-1e75841fda6049f08871eca614b320db.bin -> 404
+  清理后 HEAD ip/ORG-DEMO/8c4807ac-376f-4b5a-9d80-7d5a1ac11ac1/preprocessed_wav-36e25ced06b34098b37be585cb13030d.bin -> 404
+  清理后 HEAD ip/ORG-DEMO/8c4807ac-376f-4b5a-9d80-7d5a1ac11ac1/chunk-ff828e3532504765b9f92fc02cd63994.bin -> 404
+
+==============================================================================
+

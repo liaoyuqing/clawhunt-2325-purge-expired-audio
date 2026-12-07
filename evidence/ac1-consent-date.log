@@ -1,0 +1,22 @@
+AC1 授权 valid_until 早于 retention_until 时，按授权日期删除
+==============================================================================
+命令: python scripts/run_evidence.py  (AC1 段)
+运行日期 run_date = 2026-06-02
+retention_until      = 2027-01-01
+最早授权 valid_until  = 2026-06-01
+有效截止日 min(...)   = 2026-06-01
+是否到期 = True    purge_reason = consent_expired
+注：保留期 2027-01-01 尚未到，但授权 2026-06-01 已到期 -> 按授权日期删
+任务输出: {"run_date": "2026-06-02", "scanned": 1, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 0, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+三个副本删除前存在性检查:
+  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/original-787d8f84442c4b1ebcd3ef552bf8ee3b.bin -> 404 (清理后)
+  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/preprocessed_wav-887da0b7a751489391f16f0975aefd7a.bin -> 404 (清理后)
+  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/chunk-ea1d4ff0aa5b430bb50a3c7fca11561a.bin -> 404 (清理后)
+ip_audio_files 行数 = 3（元数据保留）
+  role=original           storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=2053
+  role=preprocessed_wav   storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=4109
+  role=chunk              storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=1026
+转写稿 deleted_at = None（不删）   已审核产出 deleted_at = None（不删）
+
+==============================================================================
+

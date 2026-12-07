@@ -1,0 +1,13 @@
+AC3 延长保留期超过授权有效期返回 422
+==============================================================================
+当前 retention_until = 2026-05-01   授权 valid_until = 2026-06-01
+请求延期到 2026-06-02（超出授权 1 天）:
+  抛出 ExtensionBeyondConsentError: 延长后的保留期超过嘉宾授权有效期，不能延长
+  requested_retention_until = 2026-06-02   consent_valid_until = 2026-06-01
+边界：恰好等于授权有效期 2026-06-01:
+  允许延期成功，retention_until = 2026-06-01
+HTTP POST /ip/audios/47c931dc-10ec-42d7-b344-068fb7397eec/retention/extend {"retention_until": "2026-06-02"} -> 422
+  响应体: {"detail": {"message": "延长后的保留期超过嘉宾授权有效期，不能延长", "requested_retention_until": "2026-06-02", "consent_valid_until": "2026-06-01"}}
+
+==============================================================================
+

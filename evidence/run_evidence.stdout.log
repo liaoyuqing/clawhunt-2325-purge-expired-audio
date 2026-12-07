@@ -1,0 +1,80 @@
+预清理：删除桶 ip-audio-evidence-2325 中残留对象 0 个（保证本次日志只反映本次运行）
+
+==============================================================================
+AC1 授权 valid_until 早于 retention_until 时，按授权日期删除
+==============================================================================
+命令: python scripts/run_evidence.py  (AC1 段)
+运行日期 run_date = 2026-06-02
+retention_until      = 2027-01-01
+最早授权 valid_until  = 2026-06-01
+有效截止日 min(...)   = 2026-06-01
+是否到期 = True    purge_reason = consent_expired
+注：保留期 2027-01-01 尚未到，但授权 2026-06-01 已到期 -> 按授权日期删
+任务输出: {"run_date": "2026-06-02", "scanned": 1, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 0, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+三个副本删除前存在性检查:
+  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/original-787d8f84442c4b1ebcd3ef552bf8ee3b.bin -> 404 (清理后)
+  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/preprocessed_wav-887da0b7a751489391f16f0975aefd7a.bin -> 404 (清理后)
+  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/chunk-ea1d4ff0aa5b430bb50a3c7fca11561a.bin -> 404 (清理后)
+ip_audio_files 行数 = 3（元数据保留）
+  role=original           storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=2053
+  role=preprocessed_wav   storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=4109
+  role=chunk              storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=1026
+转写稿 deleted_at = None（不删）   已审核产出 deleted_at = None（不删）
+
+==============================================================================
+AC2 删除后对象存储中原始文件、WAV 与切块文件均不存在（MinIO 集成测试）
+==============================================================================
+清理前 MinIO 实际状态（HEAD 返回码）：
+  original           ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/original-73ccaf22f77e44e59ca276d44bf3c5d8.bin -> 200
+  preprocessed_wav   ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/preprocessed_wav-0ab29d5be79749468e65d90099e0053e.bin -> 200
+  chunk              ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/chunk-efc373f82dc44ed8977fe88102c07cb3.bin -> 200
+任务输出: {"run_date": "2026-06-02", "scanned": 2, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 1, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+清理后 MinIO 实际状态（HEAD 返回码）：
+  original           ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/original-73ccaf22f77e44e59ca276d44bf3c5d8.bin -> 404
+  preprocessed_wav   ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/preprocessed_wav-0ab29d5be79749468e65d90099e0053e.bin -> 404
+  chunk              ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/chunk-efc373f82dc44ed8977fe88102c07cb3.bin -> 404
+桶 ip-audio-evidence-2325 中前缀 ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/ 的对象数 KeyCount = 0
+
+==============================================================================
+AC3 延长保留期超过授权有效期返回 422
+==============================================================================
+当前 retention_until = 2026-05-01   授权 valid_until = 2026-06-01
+请求延期到 2026-06-02（超出授权 1 天）:
+  抛出 ExtensionBeyondConsentError: 延长后的保留期超过嘉宾授权有效期，不能延长
+  requested_retention_until = 2026-06-02   consent_valid_until = 2026-06-01
+边界：恰好等于授权有效期 2026-06-01:
+  允许延期成功，retention_until = 2026-06-01
+HTTP POST /ip/audios/47c931dc-10ec-42d7-b344-068fb7397eec/retention/extend {"retention_until": "2026-06-02"} -> 422
+  响应体: {"detail": {"message": "延长后的保留期超过嘉宾授权有效期，不能延长", "requested_retention_until": "2026-06-02", "consent_valid_until": "2026-06-01"}}
+
+==============================================================================
+AC4 同一天重复执行任务不报错，审计记录不重复
+==============================================================================
+同一天（2026-06-02）连续执行三次：
+  第 1 次: {"run_date": "2026-06-02", "scanned": 4, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 2, "audited_without_files": 1, "notices_created": 0, "notices_existing": 0}
+  第 2 次: {"run_date": "2026-06-02", "scanned": 4, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 4, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+  第 3 次: {"run_date": "2026-06-02", "scanned": 4, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 4, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+ip_audit_logs 中该音频该日期的审计条数 = 1
+  file_count=3 total_bytes=7188 purge_reason=consent_expired action=purge_audio purge_date=2026-06-02
+审计字段清单（不含任何内容字段）: ['project_id', 'audio_id', 'action', 'purge_date', 'file_count', 'total_bytes', 'purge_reason', 'id', 'org_id', 'site_id', 'created_at', 'created_by', 'updated_at', 'deleted_at']
+  清理后 HEAD ip/ORG-DEMO/8c4807ac-376f-4b5a-9d80-7d5a1ac11ac1/original-1e75841fda6049f08871eca614b320db.bin -> 404
+  清理后 HEAD ip/ORG-DEMO/8c4807ac-376f-4b5a-9d80-7d5a1ac11ac1/preprocessed_wav-36e25ced06b34098b37be585cb13030d.bin -> 404
+  清理后 HEAD ip/ORG-DEMO/8c4807ac-376f-4b5a-9d80-7d5a1ac11ac1/chunk-ff828e3532504765b9f92fc02cd63994.bin -> 404
+
+==============================================================================
+附加：到期前 7 天提醒（ip_notices）与「播放原音」自动失效
+==============================================================================
+运行日期 2026-12-01，音频到期日 2026-12-08（距今 7 天）
+任务输出: {"run_date": "2026-12-01", "scanned": 5, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 0, "audited_without_files": 4, "notices_created": 1, "notices_existing": 0}
+  ip_notices: project_id=4be7b965-0d0a-4034-8e4c-513929c5be88 notice_type=audio_retention_expiry due_date=2026-12-08 status=open
+提醒条数（重复执行后仍应为 1）: 1
+再跑一次后提醒条数: 1
+清理前 播放原音可用性 = {"audio_id": "7ed26b06-be80-4ecf-a785-e9eb075b7490", "playable": true, "reason": "ok"}
+清理后 播放原音可用性 = {"audio_id": "7ed26b06-be80-4ecf-a785-e9eb075b7490", "playable": false, "reason": "retention"}
+
+==============================================================================
+清理后对象存储整体状态
+==============================================================================
+桶 ip-audio-evidence-2325 KeyCount = 0
+
+证据已写入 <evidence-dir>

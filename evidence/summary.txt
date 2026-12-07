@@ -1,0 +1,10 @@
+取证汇总
+生成时间(UTC): 2026-12-07T01:57:48.033074+00:00
+对象存储: 本地 MinIO（端点由 S3_ENDPOINT_URL 指向）  bucket=ip-audio-evidence-2325
+数据库 schema: ip_evidence_2325
+
+AC1: PASS 授权 2026-06-01 早于保留期 2027-01-01，按授权日期删除，purge_reason=consent_expired
+AC2: PASS 原始文件/WAV/切块文件在 MinIO 中均 404，前缀 KeyCount=0
+AC3: PASS 超出授权 1 天即被拒（接口层映射 HTTP 422，见 test_ac3_extend_retention.py）
+AC4: PASS 同日执行 3 次，第二次起 deleted_files=0，审计始终 1 条
+AC5: PASS 到期前 7 天生成 ip_notices（唯一约束去重），清理后播放原音 playable=false

@@ -1,0 +1,15 @@
+AC2 删除后对象存储中原始文件、WAV 与切块文件均不存在（MinIO 集成测试）
+==============================================================================
+清理前 MinIO 实际状态（HEAD 返回码）：
+  original           ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/original-73ccaf22f77e44e59ca276d44bf3c5d8.bin -> 200
+  preprocessed_wav   ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/preprocessed_wav-0ab29d5be79749468e65d90099e0053e.bin -> 200
+  chunk              ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/chunk-efc373f82dc44ed8977fe88102c07cb3.bin -> 200
+任务输出: {"run_date": "2026-06-02", "scanned": 2, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 1, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+清理后 MinIO 实际状态（HEAD 返回码）：
+  original           ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/original-73ccaf22f77e44e59ca276d44bf3c5d8.bin -> 404
+  preprocessed_wav   ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/preprocessed_wav-0ab29d5be79749468e65d90099e0053e.bin -> 404
+  chunk              ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/chunk-efc373f82dc44ed8977fe88102c07cb3.bin -> 404
+桶 ip-audio-evidence-2325 中前缀 ip/ORG-DEMO/8ce31701-25a2-4c2a-9b69-86f2731b1574/ 的对象数 KeyCount = 0
+
+==============================================================================
+

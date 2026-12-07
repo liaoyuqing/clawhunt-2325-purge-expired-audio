@@ -1,0 +1,12 @@
+附加：到期前 7 天提醒（ip_notices）与「播放原音」自动失效
+==============================================================================
+运行日期 2026-12-01，音频到期日 2026-12-08（距今 7 天）
+任务输出: {"run_date": "2026-12-01", "scanned": 5, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 0, "audited_without_files": 4, "notices_created": 1, "notices_existing": 0}
+  ip_notices: project_id=4be7b965-0d0a-4034-8e4c-513929c5be88 notice_type=audio_retention_expiry due_date=2026-12-08 status=open
+提醒条数（重复执行后仍应为 1）: 1
+再跑一次后提醒条数: 1
+清理前 播放原音可用性 = {"audio_id": "7ed26b06-be80-4ecf-a785-e9eb075b7490", "playable": true, "reason": "ok"}
+清理后 播放原音可用性 = {"audio_id": "7ed26b06-be80-4ecf-a785-e9eb075b7490", "playable": false, "reason": "retention"}
+
+==============================================================================
+
