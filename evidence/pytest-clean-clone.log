@@ -1,4 +1,4 @@
-# 命令: git clone --depth 1 <repo> <clean-dir>  然后在干净 clone 里跑 pytest -v --tb=short
+# 命令: git clone --depth 1 <repo-url> <clean-dir>  然后在干净 clone 里跑 pytest -v --tb=short
 # 说明: 干净 clone 只含仓库内容，没有本地开发环境残留文件；迁移由夹具在独立 schema 上真实执行
 # 退出码 EXIT=0
 ============================= test session starts =============================

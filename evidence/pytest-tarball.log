@@ -1,0 +1,25 @@
+# 命令: 从 codeload 匿名下载 https://codeload.github.com/liaoyuqing/clawhunt-2325-purge-expired-audio/tar.gz/<短sha对应的完整sha> 并解压
+#       然后在解压目录（等同干净 clone）里跑 pytest -v --tb=short
+# 说明: 该目录只含仓库内容，无任何本地开发环境残留；迁移由夹具在独立 schema 上真实执行
+# 退出码 EXIT=0
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0
+rootdir: <tarball-dir>\clawhunt-2325-purge-expired-audio-<short-sha>
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, cov-6.0.0
+collected 20 items
+
+tests\test_ac1_consent_date.py ....                                      [ 20%]
+tests\test_ac2_object_storage.py ..                                      [ 30%]
+tests\test_ac3_extend_retention.py ....                                  [ 50%]
+tests\test_ac4_idempotent.py ...                                         [ 65%]
+tests\test_ac5_notices_and_playback.py .......                           [100%]
+
+============================== warnings summary ===============================
+..\..\_env\venv\Lib\site-packages\starlette\testclient.py:40
+  <venv>\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 20 passed, 1 warning in 31.96s ========================
