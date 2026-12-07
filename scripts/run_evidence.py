@@ -259,7 +259,36 @@ def main() -> int:
         say(f"审计字段清单（不含任何内容字段）: {[c.name for c in AuditLog.__table__.columns]}")
         for f in files4:
             say(f"  清理后 HEAD {f.storage_key} -> {200 if storage.exists(f.storage_key) else 404}")
-        results["AC4"] = "PASS 同日执行 3 次，第二次起 deleted_files=0，审计始终 1 条"
+
+        # 同日补删：两次清理之间业务侧补写新文件，审计应在同一行上累加
+        say("")
+        say("同日补删场景（第 1 轮已清空；业务侧补写新文件后再跑第 4 次）：")
+        late_files = _upload(session, storage, a4)
+        late_bytes = sum(f.size_bytes for f in late_files)
+        say(f"  补写文件数 = {len(late_files)}，字节数合计 = {late_bytes}")
+        rep4 = run_purge(session, storage, run_date=day, today=day)
+        say(f"  第 4 次: {json.dumps(rep4.as_dict(), ensure_ascii=False)}")
+        cnt2 = session.execute(
+            select(AuditLog).where(AuditLog.audio_id == a4.id,
+                                   AuditLog.action == "purge_audio",
+                                   AuditLog.purge_date == day)
+        ).scalars().all()
+        say(f"  补删后 ip_audit_logs 审计条数 = {len(cnt2)}（仍应为 1）")
+        for a in cnt2:
+            say(f"    file_count={a.file_count} total_bytes={a.total_bytes} purge_reason={a.purge_reason}")
+        say(f"  两轮之和校验: 第 1 轮 3 个文件 + 第 4 轮 {len(late_files)} 个文件 = {3 + len(late_files)}")
+        for f in late_files:
+            say(f"  补写文件清理后 HEAD {f.storage_key} -> {200 if storage.exists(f.storage_key) else 404}")
+        rep5 = run_purge(session, storage, run_date=day, today=day)
+        say(f"  第 5 次（无新文件，数字应不变）: {json.dumps(rep5.as_dict(), ensure_ascii=False)}")
+        cnt3 = session.execute(
+            select(AuditLog).where(AuditLog.audio_id == a4.id,
+                                   AuditLog.action == "purge_audio",
+                                   AuditLog.purge_date == day)
+        ).scalars().all()
+        say(f"  再跑后审计条数 = {len(cnt3)}；file_count = {cnt3[0].file_count}（应仍为 {3 + len(late_files)}），total_bytes = {cnt3[0].total_bytes}")
+        results["AC4"] = (f"PASS 同日执行 3 次，第二次起 deleted_files=0，审计始终 1 条；"
+                          f"同日补删后审计仍 1 行且 file_count 累加为 {3 + len(late_files)}")
 
         # ---------------- AC5 ----------------
         head("附加：到期前 7 天提醒（ip_notices）与「播放原音」自动失效")

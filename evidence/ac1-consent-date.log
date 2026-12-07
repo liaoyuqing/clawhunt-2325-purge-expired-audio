@@ -7,15 +7,15 @@ retention_until      = 2027-01-01
 有效截止日 min(...)   = 2026-06-01
 是否到期 = True    purge_reason = consent_expired
 注：保留期 2027-01-01 尚未到，但授权 2026-06-01 已到期 -> 按授权日期删
-任务输出: {"run_date": "2026-06-02", "scanned": 1, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 0, "audited_without_files": 0, "notices_created": 0, "notices_existing": 0}
+任务输出: {"run_date": "2026-06-02", "scanned": 1, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 0, "audited_without_files": 0, "audits_created": 1, "audits_updated": 0, "audits_skipped": 0, "notices_created": 0, "notices_existing": 0}
 三个副本删除前存在性检查:
-  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/original-787d8f84442c4b1ebcd3ef552bf8ee3b.bin -> 404 (清理后)
-  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/preprocessed_wav-887da0b7a751489391f16f0975aefd7a.bin -> 404 (清理后)
-  HEAD ip/ORG-DEMO/17ff178b-f589-4157-bb16-fa4020fe5231/chunk-ea1d4ff0aa5b430bb50a3c7fca11561a.bin -> 404 (清理后)
+  HEAD ip/ORG-DEMO/6d35fd35-637e-431a-a92d-17d5d1368e4c/original-4780d752256a4be1b0deb2ce72eb19d8.bin -> 404 (清理后)
+  HEAD ip/ORG-DEMO/6d35fd35-637e-431a-a92d-17d5d1368e4c/preprocessed_wav-86523a6a480e44fbb0a8cbde77b9fc11.bin -> 404 (清理后)
+  HEAD ip/ORG-DEMO/6d35fd35-637e-431a-a92d-17d5d1368e4c/chunk-6fe18c565eaf423e990326a16c221e83.bin -> 404 (清理后)
 ip_audio_files 行数 = 3（元数据保留）
-  role=original           storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=2053
-  role=preprocessed_wav   storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=4109
-  role=chunk              storage_deleted_at=2026-12-07 01:57:26.806752+00:00 purge_reason=consent_expired deleted_at=2026-12-07 01:57:26.806752+00:00 size_bytes=1026
+  role=original           storage_deleted_at=2026-12-07 02:46:58.248548+00:00 purge_reason=consent_expired deleted_at=2026-12-07 02:46:58.248548+00:00 size_bytes=2053
+  role=preprocessed_wav   storage_deleted_at=2026-12-07 02:46:58.248548+00:00 purge_reason=consent_expired deleted_at=2026-12-07 02:46:58.248548+00:00 size_bytes=4109
+  role=chunk              storage_deleted_at=2026-12-07 02:46:58.248548+00:00 purge_reason=consent_expired deleted_at=2026-12-07 02:46:58.248548+00:00 size_bytes=1026
 转写稿 deleted_at = None（不删）   已审核产出 deleted_at = None（不删）
 
 ==============================================================================

@@ -33,7 +33,7 @@ def main() -> int:
         if "=" not in item:
             print("bad --replace value: " + item)
             return 2
-        prefix, marker = item.split("=", 1)
+        prefix, marker = item.rsplit("=", 1)
         pairs.append((prefix, marker))
 
     changed = 0

@@ -1,12 +1,12 @@
 # 命令: python scripts/init_demo.py   （造虚构演示数据 + 真实上传三个副本 + 执行一次清理）
-{'run_date': '2026-12-07', 'scanned': 1, 'purged_audios': 1, 'deleted_files': 3, 'deleted_bytes': 7188, 'skipped_already_purged': 0, 'audited_without_files': 0, 'notices_created': 0, 'notices_existing': 0}
+{'run_date': '2026-12-07', 'scanned': 1, 'purged_audios': 1, 'deleted_files': 3, 'deleted_bytes': 7188, 'skipped_already_purged': 0, 'audited_without_files': 0, 'audits_created': 1, 'audits_updated': 0, 'audits_skipped': 0, 'notices_created': 0, 'notices_existing': 0}
 # 退出码 EXIT=0
 
 # 命令: python -m app.cli plan   （只看有效截止日判定）
 [
   {
-    "audio_id": "18cea5ad-f3af-4e82-8f65-83d470d04045",
-    "project_id": "2a3bb37e-21c1-4351-a1b2-5faf3ca6129a",
+    "audio_id": "934e2882-9475-4314-916e-1d4423147adf",
+    "project_id": "adb473f9-32ff-48e7-9fb2-d9afd389fcf8",
     "retention_until": "2027-12-07",
     "consent_valid_until": "2026-12-06",
     "effective_until": "2026-12-06",
@@ -25,6 +25,9 @@
   "deleted_bytes": 0,
   "skipped_already_purged": 1,
   "audited_without_files": 0,
+  "audits_created": 0,
+  "audits_updated": 0,
+  "audits_skipped": 1,
   "notices_created": 0,
   "notices_existing": 0
 }
@@ -39,6 +42,9 @@
   "deleted_bytes": 0,
   "skipped_already_purged": 1,
   "audited_without_files": 0,
+  "audits_created": 0,
+  "audits_updated": 0,
+  "audits_skipped": 1,
   "notices_created": 0,
   "notices_existing": 0
 }

@@ -120,14 +120,38 @@ HTTP 服务：
 | `tests/test_ac1_consent_date.py` | AC1 授权早于保留期时按授权日期删除；保留期早于授权时按保留期删除；转写稿与产出保留 |
 | `tests/test_ac2_object_storage.py` | AC2 三个副本删除后在 MinIO 中均不存在；桶内前缀对象数为 0 |
 | `tests/test_ac3_extend_retention.py` | AC3 延期超授权 → 领域异常与 HTTP 422；边界（恰好等于授权日）允许 |
-| `tests/test_ac4_idempotent.py` | AC4 同日重复执行不报错、审计不重复；唯一约束兜底；清理后补写文件不重复记审计 |
+| `tests/test_ac4_idempotent.py` | AC4 同日重复执行不报错、审计不重复；唯一约束兜底；同日补删时审计行累加 file_count / total_bytes；write_audit 三态返回 |
 | `tests/test_ac5_notices_and_playback.py` | 到期前 7 天提醒、提醒唯一性、提醒列表接口、播放原音失效、有效期查询接口 |
 
 取证脚本（生成逐条 AC 的真实运行日志）：
 
     python scripts/run_evidence.py --out ./evidence
 
-## 7. 对接点（依赖其他工单的接口，用桩/mock 先行）
+## 7. 崩溃窗口与一致性
+
+删除对象存储里的文件与更新数据库**不在同一个事务里**，实际顺序是：
+
+    purge_keys 删对象  ->  更新 ip_audio_files 的 storage_deleted_at / purge_reason / deleted_at  ->  commit
+
+对象存储没有事务，数据库有，所以两者之间存在窗口。下表逐条列出三种中断点及其后果。
+前提：`app/storage.py::ObjectStorage.delete` **只吞掉「对象不存在」**（S3 返回 NoSuchKey / 404 / NoSuchBucket 时返回「未删除、0 字节」），其余 ClientError 一律**抛出**，不会被静默忽略；已经删成功的那一部分不回滚。
+
+| 中断点 | 现象 | 下次重跑的行为 | 最终一致性 |
+| --- | --- | --- | --- |
+| ① 删了部分对象、还没写库就崩了 | 对象存储里一部分 key 已不存在，`ip_audio_files` 的 `storage_deleted_at` 仍是旧值 | 对已不存在的 key 再删是**幂等 no-op**（`delete` 返回「未删除、0 字节」，不报错）；没删到的 key 继续删；随后正常写 `storage_deleted_at` 并累加审计 | 一致。重跑补齐剩余删除，审计按当天唯一行累加，数字是各轮之和 |
+| ② 对象全部删成功、还没 commit 就崩了 | 对象存储已空，库里的 `storage_deleted_at` / `deleted_at` 仍是旧值（事务回滚） | 重删全部 key 都是 no-op；库里的 `storage_deleted_at` 被重新标记一次；审计行因本轮 `file_count=0` 而保持上一轮数字不变 | 一致。对象已删 + 库标记已补，审计数字本就等于实际删除总量 |
+| ③ commit 成功之后 | 库与对象存储都已更新，审计行已落库 | 无残留窗口：已软删除的文件不会再次进入删除集合（`_files_of` 过滤 `storage_deleted_at IS NOT NULL`），审计行存在且数字不变 | 一致 |
+
+补充说明：
+
+- **对象删成功但库写失败**时，唯一约束 `uq_ip_audit_audio_action_date` 与「按天唯一一行」的规则保证审计不会分裂成两行；
+  同日补删会在同一行上累加 `file_count` / `total_bytes`（见 `app/purge.py::write_audit` 的 created / updated / skipped 三态）。
+- **单个 key 删除失败**时，除「对象不存在」以外的错误会从 `ObjectStorage.delete` 抛出，该次 `purge_audio` 随之中断并抛出异常，
+  不会把这一轮静默记成「已清理」。此时已删成功的那部分不回滚，重跑时按上表 ① 的路径收敛。
+- 若需要「删除 + 写库」严格原子，只能把对象存储换成带版本标记的软删除 + 后台物理清理流程；
+  本单按对象存储不可事务的常规做法实现，靠幂等重跑收敛。
+
+## 8. 对接点（依赖其他工单的接口，用桩/mock 先行）
 
 1. **身份与权限（平台 IAM 工单）**：默认 `IP_AUTH_MODE=stub`，调用者取 `IP_ACTOR_STUB_ID`。
    平台 IAM 就绪后切 `IP_AUTH_MODE=header`，由网关在请求头注入调用者标识；
@@ -142,7 +166,7 @@ HTTP 服务：
 5. **定时调度（部署侧）**：把 `POST /ip/tasks/purge-expired-audio` 挂到平台 cron / Airflow，
    或直接跑 `python -m app.scheduler --loop`。
 
-## 8. 安全与数据
+## 9. 安全与数据
 
 - 所有连接参数与密钥只从环境变量读取，仓库内不含任何真实凭据。
 - 审计表只记文件数与字节数，不含任何音频内容、转写稿正文或文件内容。

@@ -4,7 +4,6 @@ fresh database ip2325_mig created
 
 # 命令: alembic upgrade head
 (no stdout)
-
 # 退出码 EXIT=0
 
 # 命令: alembic current
@@ -13,7 +12,6 @@ fresh database ip2325_mig created
 
 # 命令: alembic downgrade base
 (no stdout)
-
 # 退出码 EXIT=0
 
 # 命令: alembic upgrade head （回滚后重新升级）

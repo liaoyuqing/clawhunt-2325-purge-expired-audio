@@ -8,12 +8,12 @@ rootdir: <repo-dir>
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, cov-6.0.0
-collected 20 items
+collected 21 items
 
-tests\test_ac1_consent_date.py ....                                      [ 20%]
-tests\test_ac2_object_storage.py ..                                      [ 30%]
-tests\test_ac3_extend_retention.py ....                                  [ 50%]
-tests\test_ac4_idempotent.py ...                                         [ 65%]
+tests\test_ac1_consent_date.py ....                                      [ 19%]
+tests\test_ac2_object_storage.py ..                                      [ 28%]
+tests\test_ac3_extend_retention.py ....                                  [ 47%]
+tests\test_ac4_idempotent.py ....                                        [ 66%]
 tests\test_ac5_notices_and_playback.py .......                           [100%]
 
 ============================== warnings summary ===============================
@@ -22,4 +22,4 @@ tests\test_ac5_notices_and_playback.py .......                           [100%]
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 20 passed, 1 warning in 66.81s (0:01:06) ===================
+======================= 21 passed, 1 warning in 30.49s ========================
