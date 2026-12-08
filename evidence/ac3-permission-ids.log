@@ -1,0 +1,12 @@
+# 命令: python -m pytest -o addopts= -v tests/test_ac3_extend_retention.py -k "supervisor or role_check"
+# 用途: 返修轮 1/3 新增/相关的权限用例逐条结果（主管成功、非主管 403 且库不变、角色判定参数化）
+# 退出码 EXIT=0
+tests/test_ac3_extend_retention.py::test_supervisor_can_extend PASSED    [ 14%]
+tests/test_ac3_extend_retention.py::test_non_supervisor_gets_403_and_row_unchanged PASSED [ 28%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[] PASSED [ 42%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[  ] PASSED [ 57%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[OPERATOR] PASSED [ 71%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[viewer] PASSED [ 85%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[admin-x] PASSED [100%]
+
+================= 7 passed, 4 deselected, 1 warning in 9.69s ==================

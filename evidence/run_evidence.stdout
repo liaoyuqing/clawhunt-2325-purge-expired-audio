@@ -94,4 +94,4 @@ ip_audit_logs 中该音频该日期的审计条数 = 1
 ==============================================================================
 桶 ip-audio-evidence-2325 KeyCount = 0
 
-证据已写入 <evidence-dir>
+证据已写入 <work-dir>\evidence

@@ -1,26 +1,35 @@
-# 命令: python -m pytest -v --tb=short
-# 依赖环境: PostgreSQL 16.16 (真实实例) + 本地 MinIO RELEASE.2025-07-23T15-54-02Z
-# 说明: 测试夹具在独立 schema 上跑真实 alembic upgrade head，测的就是交付的迁移产物
-# 返修轮 1：新增延期权限校验用例（主管成功 / 非主管 403 且库不变 / 角色大小写与显式拒绝）
+# 命令: python -m pytest -o addopts= -v --tb=short
+# 环境: PostgreSQL 16.16 + 本地 MinIO（真实集成，非 mock）
+# 夹具: 独立 schema 上跑真实 alembic upgrade head，测的就是交付的迁移产物
+# 本轮返修: AC3 新增延期权限校验（主管成功 / 非主管 403 且库不变 / 角色大小写与显式拒绝）
 # 退出码 EXIT=0
-============================= test session starts =============================
-platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0
-rootdir: <repo-dir>
-configfile: pyproject.toml
-testpaths: tests
-plugins: anyio-4.16.0, cov-6.0.0
-collected 28 items
+tests/test_ac1_consent_date.py::test_effective_until_is_min_of_retention_and_earliest_consent PASSED [  3%]
+tests/test_ac1_consent_date.py::test_purged_by_consent_date_not_retention_date PASSED [  7%]
+tests/test_ac1_consent_date.py::test_retention_only_case_uses_retention_reason PASSED [ 10%]
+tests/test_ac1_consent_date.py::test_transcript_and_output_are_kept PASSED [ 14%]
+tests/test_ac2_object_storage.py::test_all_three_object_copies_gone_after_purge PASSED [ 17%]
+tests/test_ac2_object_storage.py::test_transcript_survives_object_deletion PASSED [ 21%]
+tests/test_ac3_extend_retention.py::test_domain_layer_raises_when_beyond_consent PASSED [ 25%]
+tests/test_ac3_extend_retention.py::test_domain_layer_allows_within_consent PASSED [ 28%]
+tests/test_ac3_extend_retention.py::test_api_returns_422 PASSED          [ 32%]
+tests/test_ac3_extend_retention.py::test_api_allows_when_no_consent PASSED [ 35%]
+tests/test_ac3_extend_retention.py::test_supervisor_can_extend PASSED    [ 39%]
+tests/test_ac3_extend_retention.py::test_non_supervisor_gets_403_and_row_unchanged PASSED [ 42%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[] PASSED [ 46%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[  ] PASSED [ 50%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[OPERATOR] PASSED [ 53%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[viewer] PASSED [ 57%]
+tests/test_ac3_extend_retention.py::test_role_check_is_explicit_and_case_insensitive[admin-x] PASSED [ 60%]
+tests/test_ac4_idempotent.py::test_same_day_rerun_is_idempotent PASSED   [ 64%]
+tests/test_ac4_idempotent.py::test_audit_unique_constraint_blocks_duplicate PASSED [ 67%]
+tests/test_ac4_idempotent.py::test_same_day_refill_accumulates_into_same_audit_row PASSED [ 71%]
+tests/test_ac4_idempotent.py::test_write_audit_returns_three_states PASSED [ 75%]
+tests/test_ac5_notices_and_playback.py::test_notice_created_seven_days_before_expiry PASSED [ 78%]
+tests/test_ac5_notices_and_playback.py::test_notice_not_created_outside_window PASSED [ 82%]
+tests/test_ac5_notices_and_playback.py::test_notice_not_created_after_expiry PASSED [ 85%]
+tests/test_ac5_notices_and_playback.py::test_notice_is_unique_per_project_type_due_date PASSED [ 89%]
+tests/test_ac5_notices_and_playback.py::test_notices_listing_api PASSED  [ 92%]
+tests/test_ac5_notices_and_playback.py::test_playback_endpoint_reports_unavailable_after_purge PASSED [ 96%]
+tests/test_ac5_notices_and_playback.py::test_retention_plan_endpoint PASSED [100%]
 
-tests\test_ac1_consent_date.py ....                                      [ 14%]
-tests\test_ac2_object_storage.py ..                                      [ 21%]
-tests\test_ac3_extend_retention.py ...........                           [ 60%]
-tests\test_ac4_idempotent.py ....                                        [ 75%]
-tests\test_ac5_notices_and_playback.py .......                           [100%]
-
-============================== warnings summary ===============================
-..\_env\venv\Lib\site-packages\starlette\testclient.py:40
-  <env-dir>\venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 28 passed, 1 warning in 41.64s ========================
+======================= 28 passed, 1 warning in 40.55s ========================
