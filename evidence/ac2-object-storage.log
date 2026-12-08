@@ -1,15 +1,15 @@
 AC2 删除后对象存储中原始文件、WAV 与切块文件均不存在（MinIO 集成测试）
 ==============================================================================
 清理前 MinIO 实际状态（HEAD 返回码）：
-  original           ip/ORG-DEMO/4b303b22-606d-43da-90e0-988061b5fa25/original-9c7684b67518432ca1b97755b5213292.bin -> 200
-  preprocessed_wav   ip/ORG-DEMO/4b303b22-606d-43da-90e0-988061b5fa25/preprocessed_wav-b6ed6341d8684ac38ea5c1b3d774c8fd.bin -> 200
-  chunk              ip/ORG-DEMO/4b303b22-606d-43da-90e0-988061b5fa25/chunk-ed6bcf455cca45a79ae5adaa93914fa9.bin -> 200
+  original           ip/ORG-DEMO/edfd74c7-3d87-4311-804e-50a3a73d308b/original-0e2ffdf68ce24207999c8d38d724a078.bin -> 200
+  preprocessed_wav   ip/ORG-DEMO/edfd74c7-3d87-4311-804e-50a3a73d308b/preprocessed_wav-2a723c3c08e94dc0ac899656406cff74.bin -> 200
+  chunk              ip/ORG-DEMO/edfd74c7-3d87-4311-804e-50a3a73d308b/chunk-fd7e0e4cff9349b281b8bd73cf7ebcef.bin -> 200
 任务输出: {"run_date": "2026-06-02", "scanned": 2, "purged_audios": 1, "deleted_files": 3, "deleted_bytes": 7188, "skipped_already_purged": 1, "audited_without_files": 0, "audits_created": 1, "audits_updated": 0, "audits_skipped": 1, "notices_created": 0, "notices_existing": 0}
 清理后 MinIO 实际状态（HEAD 返回码）：
-  original           ip/ORG-DEMO/4b303b22-606d-43da-90e0-988061b5fa25/original-9c7684b67518432ca1b97755b5213292.bin -> 404
-  preprocessed_wav   ip/ORG-DEMO/4b303b22-606d-43da-90e0-988061b5fa25/preprocessed_wav-b6ed6341d8684ac38ea5c1b3d774c8fd.bin -> 404
-  chunk              ip/ORG-DEMO/4b303b22-606d-43da-90e0-988061b5fa25/chunk-ed6bcf455cca45a79ae5adaa93914fa9.bin -> 404
-桶 ip-audio-evidence-2325 中前缀 ip/ORG-DEMO/4b303b22-606d-43da-90e0-988061b5fa25/ 的对象数 KeyCount = 0
+  original           ip/ORG-DEMO/edfd74c7-3d87-4311-804e-50a3a73d308b/original-0e2ffdf68ce24207999c8d38d724a078.bin -> 404
+  preprocessed_wav   ip/ORG-DEMO/edfd74c7-3d87-4311-804e-50a3a73d308b/preprocessed_wav-2a723c3c08e94dc0ac899656406cff74.bin -> 404
+  chunk              ip/ORG-DEMO/edfd74c7-3d87-4311-804e-50a3a73d308b/chunk-fd7e0e4cff9349b281b8bd73cf7ebcef.bin -> 404
+桶 ip-audio-evidence-2325 中前缀 ip/ORG-DEMO/edfd74c7-3d87-4311-804e-50a3a73d308b/ 的对象数 KeyCount = 0
 
 ==============================================================================
 

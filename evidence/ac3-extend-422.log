@@ -6,8 +6,13 @@ AC3 延长保留期超过授权有效期返回 422
   requested_retention_until = 2026-06-02   consent_valid_until = 2026-06-01
 边界：恰好等于授权有效期 2026-06-01:
   允许延期成功，retention_until = 2026-06-01
-HTTP POST /ip/audios/e544d60f-07be-4df4-b9be-6c275ed7b91f/retention/extend {"retention_until": "2026-06-02"} -> 422
+HTTP POST /ip/audios/37fc2233-bad0-4cde-aa95-572a7d8a3a6d/retention/extend {"retention_until": "2026-06-02"} -> 422
   响应体: {"detail": {"message": "延长后的保留期超过嘉宾授权有效期，不能延长", "requested_retention_until": "2026-06-02", "consent_valid_until": "2026-06-01"}}
+延期权限校验（非主管 403，库里的 retention_until 不变）:
+  角色=operator  POST .../retention/extend {"retention_until": "2026-06-01"} -> 403
+    响应体: {"detail": {"message": "只有主管可以延长保留期", "actor_id": "actor-stub", "role": "operator", "required_role": "supervisor"}}
+  库里 retention_until = 2026-05-01（未变）
+  角色=supervisor(默认) 同一请求 -> 200  retention_until=2026-06-01
 
 ==============================================================================
 

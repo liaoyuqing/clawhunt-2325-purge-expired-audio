@@ -1,12 +1,12 @@
 附加：到期前 7 天提醒（ip_notices）与「播放原音」自动失效
 ==============================================================================
 运行日期 2026-12-01，音频到期日 2026-12-08（距今 7 天）
-任务输出: {"run_date": "2026-12-01", "scanned": 5, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 0, "audited_without_files": 4, "audits_created": 4, "audits_updated": 0, "audits_skipped": 0, "notices_created": 1, "notices_existing": 0}
-  ip_notices: project_id=45e34873-38d7-4ca6-abce-441f8b8e5160 notice_type=audio_retention_expiry due_date=2026-12-08 status=open
+任务输出: {"run_date": "2026-12-01", "scanned": 6, "purged_audios": 0, "deleted_files": 0, "deleted_bytes": 0, "skipped_already_purged": 0, "audited_without_files": 5, "audits_created": 5, "audits_updated": 0, "audits_skipped": 0, "notices_created": 1, "notices_existing": 0}
+  ip_notices: project_id=9100d678-37b5-4d51-82da-73c2285331eb notice_type=audio_retention_expiry due_date=2026-12-08 status=open
 提醒条数（重复执行后仍应为 1）: 1
 再跑一次后提醒条数: 1
-清理前 播放原音可用性 = {"audio_id": "1d699a03-393c-4a12-ab81-61c54fa60597", "playable": true, "reason": "ok"}
-清理后 播放原音可用性 = {"audio_id": "1d699a03-393c-4a12-ab81-61c54fa60597", "playable": false, "reason": "retention"}
+清理前 播放原音可用性 = {"audio_id": "4aecac97-2c1d-4d32-b94c-27c19b682767", "playable": true, "reason": "ok"}
+清理后 播放原音可用性 = {"audio_id": "4aecac97-2c1d-4d32-b94c-27c19b682767", "playable": false, "reason": "retention"}
 
 ==============================================================================
 

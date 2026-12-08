@@ -22,10 +22,12 @@ from app.db import get_session
 from app.models import Audio, AudioFile, Notice, Transcript
 from app.purge import (
     ExtensionBeyondConsentError,
+    PermissionDeniedError,
     NOTICE_TYPE_AUDIO_EXPIRY,
     earliest_consent_until,
     effective_until,
     extend_retention,
+    require_supervisor,
     run_purge,
 )
 from app.storage import ObjectStorage
@@ -39,17 +41,26 @@ app = FastAPI(
 )
 
 
-def current_actor(x_actor_id: str | None = Header(default=None)) -> str:
-    """解析调用者标识。
+Caller = tuple[str, str]  # (actor_id, role)
 
-    stub 模式：直接返回配置里的固定标识。
-    header 模式：等待平台 IAM 工单注入 X-Actor-Id，未注入时拒绝。
+
+def current_actor(
+    x_actor_id: str | None = Header(default=None),
+    x_actor_role: str | None = Header(default=None),
+) -> Caller:
+    """解析调用者标识与角色，返回 (actor_id, role)。
+
+    stub 模式：取配置里的固定标识与固定角色（IP_ACTOR_STUB_ID / IP_ACTOR_STUB_ROLE）。
+    header 模式：等待平台 IAM 工单注入 X-Actor-Id 与 X-Actor-Role，缺任意一个都拒绝。
+    角色由这里统一解析，业务接口再用 require_supervisor 判定能否执行敏感操作。
     """
     if settings.ip_auth_mode == "header":
         if not x_actor_id:
             raise HTTPException(status_code=401, detail="缺少调用者标识")
-        return x_actor_id
-    return settings.ip_actor_stub_id
+        if not x_actor_role:
+            raise HTTPException(status_code=401, detail="缺少调用者角色")
+        return x_actor_id, x_actor_role.strip().lower()
+    return settings.ip_actor_stub_id, settings.ip_actor_stub_role.strip().lower()
 
 
 class ExtendRequest(BaseModel):
@@ -87,7 +98,7 @@ def healthz() -> dict[str, str]:
 def trigger_purge(
     run_date: dt.date | None = None,
     notice_days: int | None = None,
-    actor: str = Depends(current_actor),
+    caller: Caller = Depends(current_actor),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:
     """每日定时任务入口：清理到期原始录音。幂等，可重复调用。"""
@@ -97,7 +108,7 @@ def trigger_purge(
         storage,
         run_date=run_date,
         notice_days=notice_days if notice_days is not None else settings.ip_notice_days,
-        actor=actor,
+        actor=caller[0],
     )
     return report.as_dict()
 
@@ -130,12 +141,30 @@ def playback_status(
 def extend_audio_retention(
     audio_id: str,
     payload: ExtendRequest,
-    actor: str = Depends(current_actor),
+    caller: Caller = Depends(current_actor),
     session: Session = Depends(get_session),
 ) -> ExtendResponse:
-    """主管延长保留期。超过嘉宾授权有效期返回 422。"""
+    """主管延长保留期。
+
+    权限：只有 supervisor 角色可调用，非主管返回 403 且库里的 retention_until 不变。
+    上限：超过嘉宾授权有效期返回 422。
+    """
+    actor_id, role = caller
     try:
-        audio = extend_retention(session, audio_id, payload.retention_until, actor=actor)
+        require_supervisor(actor_id, role)
+        audio = extend_retention(
+            session, audio_id, payload.retention_until, actor=actor_id, role=role
+        )
+    except PermissionDeniedError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "message": exc.message,
+                "actor_id": exc.actor,
+                "role": exc.role,
+                "required_role": exc.required,
+            },
+        ) from exc
     except ExtensionBeyondConsentError as exc:
         raise HTTPException(
             status_code=422,

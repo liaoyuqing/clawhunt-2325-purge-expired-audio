@@ -33,6 +33,7 @@ from app.models import (  # noqa: E402
     Audio,
     AudioFile,
     AuditLog,
+    GuestConsent,
     Notice,
     Project,
     ReviewedOutput,
@@ -48,6 +49,10 @@ from app.purge import (  # noqa: E402
     run_purge,
 )
 from app.storage import ObjectStorage  # noqa: E402
+
+from app import api as api_mod  # noqa: E402
+from app.db import get_session  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 ORG_ID = "ORG-DEMO"
 SITE_ID = "SITE-DEMO"
@@ -185,7 +190,7 @@ def main() -> int:
         p3 = Project(org_id=ORG_ID, site_id=SITE_ID, name="示例项目三", owner_actor_id="supervisor-demo", created_by="evidence")
         session.add(p3)
         session.flush()
-        session.add(__import__("app.models", fromlist=["GuestConsent"]).GuestConsent(
+        session.add(GuestConsent(
             org_id=ORG_ID, site_id=SITE_ID, project_id=p3.id,
             guest_code="GUEST-DEMO-02", valid_until=dt.date(2026, 6, 1), created_by="evidence",
         ))
@@ -225,6 +230,43 @@ def main() -> int:
                                    json={"retention_until": "2026-06-02"})
                 say(f"HTTP POST /ip/audios/{a3.id}/retention/extend {{\"retention_until\": \"2026-06-02\"}} -> {r422.status_code}")
                 say(f"  响应体: {json.dumps(r422.json(), ensure_ascii=False)}")
+        finally:
+            app.dependency_overrides.clear()
+
+        # 延期权限：非主管 403（库不变） / 主管成功
+        say("延期权限校验（非主管 403，库里的 retention_until 不变）:")
+        p3b = Project(org_id=ORG_ID, site_id=SITE_ID, name="示例项目三之二",
+                      owner_actor_id="supervisor-demo", created_by="evidence")
+        session.add(p3b)
+        session.flush()
+        session.add(__import__("app.models", fromlist=["GuestConsent"]).GuestConsent(
+            org_id=ORG_ID, site_id=SITE_ID, project_id=p3b.id,
+            guest_code="GUEST-DEMO-04", valid_until=dt.date(2026, 6, 1), created_by="evidence",
+        ))
+        a3b = Audio(org_id=ORG_ID, site_id=SITE_ID, project_id=p3b.id, title="示例录音三之二",
+                    retention_until=dt.date(2026, 5, 1), created_by="evidence")
+        session.add(a3b)
+        session.commit()
+        from app.config import settings as _settings
+
+        app = api_mod.app
+        app.dependency_overrides[get_session] = lambda: session
+        try:
+            with TestClient(app) as client:
+                _old_role = _settings.ip_actor_stub_role
+                _settings.ip_actor_stub_role = "operator"
+                try:
+                    r403 = client.post(f"/ip/audios/{a3b.id}/retention/extend",
+                                       json={"retention_until": "2026-06-01"})
+                    say(f"  角色=operator  POST .../retention/extend {{\"retention_until\": \"2026-06-01\"}} -> {r403.status_code}")
+                    say(f"    响应体: {json.dumps(r403.json(), ensure_ascii=False)}")
+                finally:
+                    _settings.ip_actor_stub_role = _old_role
+                session.expire_all()
+                say(f"  库里 retention_until = {session.get(Audio, a3b.id).retention_until.isoformat()}（未变）")
+                r200 = client.post(f"/ip/audios/{a3b.id}/retention/extend",
+                                   json={"retention_until": "2026-06-01"})
+                say(f"  角色=supervisor(默认) 同一请求 -> {r200.status_code}  retention_until={r200.json().get('retention_until')}")
         finally:
             app.dependency_overrides.clear()
 

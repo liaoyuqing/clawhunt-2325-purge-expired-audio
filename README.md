@@ -45,6 +45,7 @@
 | `IP_PURGE_HOUR` / `IP_PURGE_MINUTE` | 每日执行时刻（配合 `IP_PURGE_TIMEZONE`） | 否 |
 | `IP_AUTH_MODE` | `stub`（默认，内置桩）/ `header`（等平台 IAM 工单注入调用者标识） | 否 |
 | `IP_ACTOR_STUB_ID` | stub 模式下的调用者标识 | 否 |
+| `IP_ACTOR_STUB_ROLE` | stub 模式下的调用者角色，默认 `supervisor`；非 `supervisor` 调用延期接口返回 403 | 否 |
 
 示例（下列值请按自己的环境替换）：
 
@@ -95,6 +96,16 @@ HTTP 服务：
 | GET | `/ip/audios/{audio_id}/transcript` | 转写稿（清理后仍可读） |
 | GET | `/healthz` | 健康检查 |
 
+延期接口的角色校验（本单范围第 5 条「主管可延长保留期」）：
+
+- 调用者身份由 `app/api.py::current_actor` 解析，返回 `(actor_id, role)` 二元组。
+- `IP_AUTH_MODE=stub`：`actor_id` 取 `IP_ACTOR_STUB_ID`，`role` 取 `IP_ACTOR_STUB_ROLE`（默认 `supervisor`）。
+- `IP_AUTH_MODE=header`：从 `X-Actor-Id` 与 `X-Actor-Role` 两个请求头读取，缺任一返回 401。
+- 角色判定 `app/purge.py::require_supervisor`：`role.strip().lower() != "supervisor"` 一律拒绝（空串/空白/OTHER 角色都拒绝），
+  在读取任何业务数据**之前**抛出 `PermissionDeniedError`，接口层转成 **403**，响应体
+  `{"detail": {"message": ..., "actor_id": ..., "role": ..., "required_role": "supervisor"}}`，库里 `retention_until` 保持原值。
+- 主管调用后仍要过授权有效期校验：超过 `ip_guest_consents.valid_until` 返回 **422**（不受角色改动影响）。
+
 ## 6. 测试
 
 集成测试需要真实 PostgreSQL 16 与本地 MinIO。测试夹具会在独立 schema 上跑**真实 Alembic 迁移**，
@@ -119,7 +130,7 @@ HTTP 服务：
 | --- | --- |
 | `tests/test_ac1_consent_date.py` | AC1 授权早于保留期时按授权日期删除；保留期早于授权时按保留期删除；转写稿与产出保留 |
 | `tests/test_ac2_object_storage.py` | AC2 三个副本删除后在 MinIO 中均不存在；桶内前缀对象数为 0 |
-| `tests/test_ac3_extend_retention.py` | AC3 延期超授权 → 领域异常与 HTTP 422；边界（恰好等于授权日）允许 |
+| `tests/test_ac3_extend_retention.py` | AC3 延期超授权 → 领域异常与 HTTP 422；边界（恰好等于授权日）允许；主管可延期 200；非主管 403 且库里 `retention_until` 不变；角色判定大小写不敏感、空角色不放行 |
 | `tests/test_ac4_idempotent.py` | AC4 同日重复执行不报错、审计不重复；唯一约束兜底；同日补删时审计行累加 file_count / total_bytes；write_audit 三态返回 |
 | `tests/test_ac5_notices_and_playback.py` | 到期前 7 天提醒、提醒唯一性、提醒列表接口、播放原音失效、有效期查询接口 |
 

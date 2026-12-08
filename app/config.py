@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     # 身份对接点：stub = 内置桩（默认，便于独立跑通）；header = 读取请求头，等待平台 IAM 工单对接
     ip_auth_mode: str = Field(default="stub", validation_alias="IP_AUTH_MODE")
     ip_actor_stub_id: str = Field(default="actor-stub", validation_alias="IP_ACTOR_STUB_ID")
+    # stub 模式下的调用者角色；延期接口只允许 supervisor 角色调用（防越权）
+    ip_actor_stub_role: str = Field(default="supervisor", validation_alias="IP_ACTOR_STUB_ROLE")
 
     # HTTP 服务
     ip_serve_host: str = Field(default="", validation_alias="IP_SERVE_HOST")

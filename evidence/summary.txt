@@ -1,7 +1,7 @@
 取证汇总
-生成时间(UTC): 2026-12-07T02:47:19.771566+00:00
+生成时间(UTC): 2026-12-08T04:37:53.685323+00:00
 对象存储: 本地 MinIO（端点由 S3_ENDPOINT_URL 指向）  bucket=ip-audio-evidence-2325
-数据库 schema: ip_evidence_2325
+数据库 schema: ip_test_2325
 
 AC1: PASS 授权 2026-06-01 早于保留期 2027-01-01，按授权日期删除，purge_reason=consent_expired
 AC2: PASS 原始文件/WAV/切块文件在 MinIO 中均 404，前缀 KeyCount=0

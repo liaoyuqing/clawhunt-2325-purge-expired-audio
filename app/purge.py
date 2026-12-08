@@ -404,13 +404,45 @@ def _count_audit_status(report: PurgeReport, status: str) -> None:
         report.audits_skipped += 1
 
 
+ROLE_SUPERVISOR = "supervisor"
+ROLE_OPERATOR = "operator"
+
+
+class PermissionDeniedError(Exception):
+    """调用者角色不是主管，不允许修改保留期（HTTP 403）。"""
+
+    def __init__(self, actor: str, role: str, required: str) -> None:
+        self.actor = actor
+        self.role = role
+        self.required = required
+        self.message = "只有主管可以延长保留期"
+        super().__init__(self.message)
+
+
+def require_supervisor(actor: str, role: str) -> None:
+    """延期权限校验：角色不是 supervisor 一律拒绝（403）。
+
+    角色大小写不敏感；空角色视为无权限，不做任何隐含放行。
+    """
+    normalized = (role or "").strip().lower()
+    if normalized != ROLE_SUPERVISOR:
+        raise PermissionDeniedError(actor=actor, role=normalized, required=ROLE_SUPERVISOR)
+
+
 def extend_retention(
     session: Session,
     audio_id,
     new_retention_until: dt.date,
     actor: str = "system",
+    role: str = ROLE_SUPERVISOR,
 ) -> Audio:
-    """主管延长保留期：不得超过项目内嘉宾授权最早 valid_until，超出抛 ExtensionBeyondConsentError（422）。"""
+    """主管延长保留期，超过授权有效期抛 ExtensionBeyondConsentError（422）。
+
+    权限：只有 supervisor 角色可以延长，其余角色抛 PermissionDeniedError（403），
+    且在读取数据之前就拒绝，库里的 retention_until 保持原值。
+    上限：不得超过项目内嘉宾授权最早 valid_until（无授权记录时只受保留期本身约束）。
+    """
+    require_supervisor(actor, role)
     audio = session.get(Audio, audio_id)
     if audio is None:
         raise LookupError("audio not found")

@@ -1,6 +1,7 @@
 # 命令: python -m pytest -v --tb=short
 # 依赖环境: PostgreSQL 16.16 (真实实例) + 本地 MinIO RELEASE.2025-07-23T15-54-02Z
 # 说明: 测试夹具在独立 schema 上跑真实 alembic upgrade head，测的就是交付的迁移产物
+# 返修轮 1：新增延期权限校验用例（主管成功 / 非主管 403 且库不变 / 角色大小写与显式拒绝）
 # 退出码 EXIT=0
 ============================= test session starts =============================
 platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0
@@ -8,18 +9,18 @@ rootdir: <repo-dir>
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, cov-6.0.0
-collected 21 items
+collected 28 items
 
-tests\test_ac1_consent_date.py ....                                      [ 19%]
-tests\test_ac2_object_storage.py ..                                      [ 28%]
-tests\test_ac3_extend_retention.py ....                                  [ 47%]
-tests\test_ac4_idempotent.py ....                                        [ 66%]
+tests\test_ac1_consent_date.py ....                                      [ 14%]
+tests\test_ac2_object_storage.py ..                                      [ 21%]
+tests\test_ac3_extend_retention.py ...........                           [ 60%]
+tests\test_ac4_idempotent.py ....                                        [ 75%]
 tests\test_ac5_notices_and_playback.py .......                           [100%]
 
 ============================== warnings summary ===============================
 ..\_env\venv\Lib\site-packages\starlette\testclient.py:40
-  <venv>\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+  <env-dir>\venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 21 passed, 1 warning in 30.49s ========================
+======================= 28 passed, 1 warning in 41.64s ========================
